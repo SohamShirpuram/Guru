@@ -1,0 +1,15 @@
+**
+!pom.xml
+!src/
+!src/main/
+!src/main/java/
+!src/main/java/**/*.java
+!src/main/resources/
+!src/main/resources/application*.yml
+!src/main/resources/logback-spring.xml
+!src/main/resources/db/migration/*.sql
+!src/test/
+!src/test/java/
+!src/test/java/**/*.java
+!src/test/resources/application-test.yml
+!src/test/resources/broken/V1__invalid.sql

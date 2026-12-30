@@ -1,0 +1,62 @@
+spring:
+  profiles.default: prod
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+    properties.hibernate:
+      default_schema: foundation
+      jdbc.time_zone: UTC
+  datasource:
+    username: ${JANA_DB_USER:municipal_app}
+    password: ${JANA_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 4
+      minimum-idle: 1
+      connection-timeout: 5000
+      validation-timeout: 2000
+  flyway:
+    user: ${JANA_MIGRATION_USER:municipal_migration}
+    password: ${JANA_MIGRATION_PASSWORD}
+    schemas: foundation
+    validate-on-migrate: true
+    clean-disabled: true
+  data.redis:
+    password: ${JANA_REDIS_PASSWORD}
+    timeout: 2s
+    connect-timeout: 3s
+    repositories.enabled: false
+  lifecycle.timeout-per-shutdown-phase: 15s
+  mvc.async.request-timeout: 10s
+  servlet.multipart:
+    max-file-size: 5MB
+    max-request-size: 6MB
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  max-http-request-header-size: 8KB
+  tomcat:
+    connection-timeout: 5s
+    threads.max: 32
+    max-http-form-post-size: 2MB
+management:
+  endpoints.web.exposure.include: health
+  endpoint.health:
+    show-details: never
+    show-components: never
+management.endpoint.health.probes.enabled: false
+
+
+jana:
+  features:
+    business-api-enabled: true
+    ai-mode: DISABLED
+    guru-ai-enabled: ${GURU_AI_ENABLED:false}
+    auth-email-otp-enabled: ${AUTH_EMAIL_OTP_ENABLED:true}
+    auth-google-enabled: ${AUTH_GOOGLE_ENABLED:true}
+    auth-sms-otp-enabled: ${AUTH_SMS_OTP_ENABLED:false}
+    auth-whatsapp-otp-enabled: ${AUTH_WHATSAPP_OTP_ENABLED:false}
+    auth-webauthn-enabled: ${AUTH_WEBAUTHN_ENABLED:false}
+    outbox-enabled: true
+    notifications-mock-enabled: false
+  search:
+    vector-enabled: ${SEARCH_VECTOR_ENABLED:false}

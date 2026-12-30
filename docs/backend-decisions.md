@@ -1,0 +1,6 @@
+# Jana Seva 3.0 — Business Backend Architectural Decisions
+
+1. **Reuse Auth & Identity Schema (`V1`–`V7`):** All business tables in `foundation` (or additive schema objects) reference `foundation.users`, `foundation.municipalities`, `foundation.departments`, `foundation.sub_departments`, `foundation.wards`, and `foundation.officer_assignments` via `ON DELETE RESTRICT` foreign keys without duplicating identity tables.
+2. **Gating Unauthenticated Production Endpoints:** Because Auth Steps 6–10 (Citizen/Officer login, MFA, GURU machine auth) are not yet implemented, business REST controllers are gated behind `jana.features.business-api-enabled` (default `false` in `application.yml`, enabled in tests with Spring Security Test principals) and `Gateway.java` retains `.anyRequest().denyAll()` in production until Auth Steps 6–10 are completed.
+3. **Lightweight Resilience & Outbox:** Use PostgreSQL-backed transactional outbox, idempotency records, and a lightweight Java circuit breaker + bounded retry/timeout utility without introducing Kafka, Kubernetes, or heavy external brokers.
+4. **Authoritative PostgreSQL Queues:** All complaint queues, drafts, and workflow state live in PostgreSQL; Redis is used strictly for rate limits, temporary conversation context, and non-authoritative cache.

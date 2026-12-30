@@ -1,0 +1,35 @@
+name: jana-foundation
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    command: ["postgres", "-c", "hba_file=/etc/pg_hba.conf"]
+    environment:
+      POSTGRES_DB: janaseva
+      POSTGRES_PASSWORD: ${JANA_DB_ADMIN_PASSWORD:?required}
+      DB_PASSWORD: ${JANA_DB_PASSWORD:?required}
+      MIGRATION_PASSWORD: ${JANA_MIGRATION_PASSWORD:?required}
+    ports: ["127.0.0.1:${JANA_PG_PORT:-15432}:5432"]
+    volumes:
+      - ./infra/pg_hba.conf:/etc/pg_hba.conf:ro
+      - pg:/var/lib/postgresql/data
+      - ./infra/init.sh:/docker-entrypoint-initdb.d/10-foundation.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d janaseva -h 127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    environment:
+      REDISCLI_AUTH: ${JANA_REDIS_PASSWORD:?required}
+    command: ["sh", "-ec", 'printf "requirepass %s\nappendonly yes\n" "$$REDISCLI_AUTH" | redis-server -']
+    ports: ["127.0.0.1:${JANA_REDIS_PORT:-6379}:6379"]
+    volumes: ["cache:/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  pg:
+  cache:

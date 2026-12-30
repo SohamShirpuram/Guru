@@ -1,0 +1,117 @@
+services:
+  - type: web
+    name: jana-seva-backend
+    env: docker
+    region: singapore
+    plan: free
+    autoDeployTrigger: "off"
+    branch: main
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: JANA_PG_HOST
+        fromDatabase:
+          name: jana-seva-db
+          property: host
+      - key: JANA_PG_PORT
+        fromDatabase:
+          name: jana-seva-db
+          property: port
+      - key: JANA_DATABASE
+        fromDatabase:
+          name: jana-seva-db
+          property: database
+      - key: JANA_DB_USER
+        value: municipal_app
+      - key: JANA_DB_PASSWORD
+        sync: false
+      - key: JANA_MIGRATION_USER
+        fromDatabase:
+          name: jana-seva-db
+          property: user
+      - key: JANA_MIGRATION_PASSWORD
+        fromDatabase:
+          name: jana-seva-db
+          property: password
+      - key: SPRING_DATA_REDIS_HOST
+        value: skilled-turtle-265354.upstash.io
+      - key: SPRING_DATA_REDIS_PORT
+        value: "6379"
+      - key: SPRING_DATA_REDIS_USERNAME
+        value: default
+      - key: SPRING_DATA_REDIS_SSL_ENABLED
+        value: "true"
+      - key: SPRING_DATA_REDIS_PASSWORD
+        sync: false
+      - key: JANA_PROD_KEYS
+        sync: false
+      - key: JANA_JWT_ISSUER
+        sync: false
+      - key: JANA_OTP_HMAC_SECRET
+        sync: false
+      - key: JANA_MFA_ENCRYPTION_KEY
+        sync: false
+      - key: JANA_AUDIT_HMAC_SECRET
+        sync: false
+      - key: JANA_WEBAUTHN_RP_ID
+        sync: false
+      - key: JANA_WEBAUTHN_ALLOWED_ORIGINS
+        sync: false
+      - key: JANA_ORIGINS
+        sync: false
+      - key: SUPABASE_URL
+        value: https://sjxopohlrmpyzasluqut.supabase.co
+      - key: SUPABASE_STORAGE_BUCKET
+        value: GURU
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: GMAIL_CLIENT_ID
+        sync: false
+      - key: GMAIL_CLIENT_SECRET
+        sync: false
+      - key: GMAIL_REFRESH_TOKEN
+        sync: false
+      - key: GMAIL_SENDER_EMAIL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: APP_FRONTEND_URL
+        sync: false
+      - key: APP_BACKEND_URL
+        sync: false
+      - key: AUTH_EMAIL_OTP_ENABLED
+        value: "true"
+      - key: AUTH_GOOGLE_ENABLED
+        value: "false"
+      - key: AUTH_WEBAUTHN_ENABLED
+        value: "false"
+      - key: AUTH_SMS_OTP_ENABLED
+        value: "false"
+      - key: AUTH_WHATSAPP_OTP_ENABLED
+        value: "false"
+      - key: TURNSTILE_ENABLED
+        value: "false"
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
+      - key: GURU_AI_ENABLED
+        value: "false"
+      - key: SEARCH_VECTOR_ENABLED
+        value: "false"
+      - key: GURU_AI_BASE_URL
+        value: ""
+      - key: GURU_AI_CLIENT_ID
+        sync: false
+      - key: GURU_AI_CLIENT_SECRET
+        sync: false
+
+databases:
+  - name: jana-seva-db
+    plan: free
+    region: singapore
+    databaseName: janaseva
+    user: municipal_migration

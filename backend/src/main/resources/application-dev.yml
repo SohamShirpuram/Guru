@@ -1,0 +1,6 @@
+server.address: 127.0.0.1
+spring:
+  datasource.url: jdbc:postgresql://127.0.0.1:${JANA_PG_PORT:15432}/janaseva?connectTimeout=4&socketTimeout=10
+  data.redis:
+    host: 127.0.0.1
+    port: ${JANA_REDIS_PORT:6379}

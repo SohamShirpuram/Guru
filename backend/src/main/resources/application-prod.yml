@@ -1,0 +1,12 @@
+spring:
+  datasource.url: jdbc:postgresql://${JANA_PG_HOST}:${JANA_PG_PORT:5432}/${JANA_DATABASE}?sslmode=verify-full&connectTimeout=4&socketTimeout=10
+  flyway:
+    user: ${JANA_MIGRATION_USER:municipal_migration}
+    password: ${JANA_MIGRATION_PASSWORD:${JANA_DB_PASSWORD}}
+  data.redis:
+    ssl.enabled: ${SPRING_DATA_REDIS_SSL_ENABLED:true}
+    username: ${SPRING_DATA_REDIS_USERNAME:default}
+    host: ${SPRING_DATA_REDIS_HOST:${JANA_REDIS_HOST:}}
+    port: ${SPRING_DATA_REDIS_PORT:${JANA_REDIS_PORT:6379}}
+    password: ${SPRING_DATA_REDIS_PASSWORD:${JANA_REDIS_PASSWORD:}}
+server.address: 0.0.0.0
