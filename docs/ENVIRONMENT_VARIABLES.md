@@ -19,4 +19,5 @@
 | `AUTH_GOOGLE_ENABLED`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | No (`false` in Render) | Google OAuth 2.0 authorization-code flow |
 | `AUTH_WEBAUTHN_ENABLED`, `JANA_WEBAUTHN_RP_ID`, `JANA_WEBAUTHN_ALLOWED_ORIGINS` | No (`false` default) | Passkey/WebAuthn settings |
 | `AUTH_SMS_OTP_ENABLED`, `AUTH_WHATSAPP_OTP_ENABLED` | No (`false`) | Postponed providers |
+| `CLAMAV_ENABLED`, `CLAMAV_HOST`, `CLAMAV_PORT` | No (`false` default) | Optional external ClamAV `zINSTREAM` scanner (`3310`) |
 | `GURU_AI_ENABLED`, `GURU_AI_BASE_URL`, `GURU_AI_CLIENT_ID`, `GURU_AI_CLIENT_SECRET` | No (`false` default) | External GURU V3 AI service |

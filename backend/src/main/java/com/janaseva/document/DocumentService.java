@@ -115,8 +115,12 @@ public class DocumentService {
         }
         UUID ownerId = (UUID) rows.getFirst()[0];
         String key = (String) rows.getFirst()[1];
+        String uploadStatus = (String) rows.getFirst()[2];
         if (!ownerId.equals(actorId) && !authorizedOfficer) {
             throw new BusinessException(HttpStatus.FORBIDDEN, "DOCUMENT_ACCESS_DENIED", "Access denied");
+        }
+        if (!"UPLOADED".equals(uploadStatus) && !"CLEAN".equals(uploadStatus)) {
+            throw new BusinessException(HttpStatus.FORBIDDEN, "DOCUMENT_QUARANTINED", "Document has not passed malware scan");
         }
         db.update("insert into foundation.document_access_audit(document_id, actor_id, action) values (?, ?, 'DOWNLOAD')",
                 documentId, actorId);

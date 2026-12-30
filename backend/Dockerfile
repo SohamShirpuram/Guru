@@ -6,6 +6,7 @@ COPY src src
 RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp package
 
 FROM eclipse-temurin:21-jre-alpine
+RUN apk upgrade --no-cache
 WORKDIR /app
 COPY --from=build /build/target/backend-1.0.0.jar app.jar
 USER 10001:10001

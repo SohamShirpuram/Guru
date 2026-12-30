@@ -1,14 +1,11 @@
 # Document Security Guide
 
-## 1. Storage Architecture
-- **Provider:** Supabase Storage (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_STORAGE_BUCKET=GURU`).
-- **Access Model:** Private bucket only; backend-mediated uploads and short-lived signed download URLs. `SUPABASE_SECRET_KEY` is never exposed to citizens, frontend code, or GURU AI.
+## 1. Storage & Validation ([DocumentService.java](file:///C:/Projects/GURU/backend/src/main/java/com/janaseva/document/DocumentService.java))
+- **Storage:** Private Supabase Storage bucket `GURU` (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`).
+- **Limits & Validation:** `5 MB` max size, path-traversal filename rejection (`..`, `/`, `\`), executable (`MZ`) rejection, strict PDF/PNG/JPEG magic-byte signature validation, randomized storage keys, and SHA-256 digest persistence.
+- **Quarantine Enforcement:** `download()` explicitly blocks any document whose `upload_status` is not `UPLOADED` or `CLEAN` (`403 DOCUMENT_QUARANTINED`).
 
-## 2. Upload Validation
-- Maximum file size: `5 MB` (`spring.servlet.multipart.max-file-size: 5MB`, `max-request-size: 6MB`).
-- Allowed formats: PDF, JPEG, PNG (validated by extension, MIME type, and file signature/magic bytes).
-- Randomized UUID-based object keys prevent path traversal and enumeration.
-
-## 3. Malware Scanning Status
-- Active inline antivirus scanning (e.g., ClamAV daemon) is **not** bundled in the 512 MiB Render Free container due to RAM constraints.
-- Documents must be treated as untrusted downloads (`Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`) until an external scanner integration is attached.
+## 2. Malware Scanning ([ClamAvClient.java](file:///C:/Projects/GURU/backend/src/main/java/com/janaseva/document/ClamAvClient.java))
+- Implements ClamAV `zINSTREAM` protocol (`CLAMAV_ENABLED=false` by default for 512 MiB Render Free compatibility).
+- Verified via `ClamAvClientTest` using harmless EICAR test signature (`INFECTED`) and benign PDF (`CLEAN`), plus fail-closed `UNAVAILABLE` when disabled or unreachable.
+- **Production Limitation:** Until an external ClamAV/malware scanner endpoint is connected, `DocumentService` fails closed (`503 SCANNER_UNAVAILABLE`) in `prod` if `ScanStatus.UNAVAILABLE` is passed.

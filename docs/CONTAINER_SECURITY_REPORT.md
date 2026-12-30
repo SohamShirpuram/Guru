@@ -2,16 +2,10 @@
 
 ## 1. Dockerfile Hardening ([Dockerfile](file:///C:/Projects/GURU/backend/Dockerfile))
 - Multi-stage build (`maven:3.9-eclipse-temurin-21` -> `eclipse-temurin:21-jre-alpine`).
-- Non-root runtime user `USER 10001:10001` (`uid=10001 gid=10001`).
-- Conservative JVM sizing for 512 MiB Render Free: `-XX:MaxRAMPercentage=48 -XX:ActiveProcessorCount=2 -Duser.timezone=UTC`.
-- Default profile `SPRING_PROFILES_ACTIVE=prod`; strict `.dockerignore` allowlist.
+- Added `RUN apk upgrade --no-cache` to patch Alpine OS packages (`busybox`, `openssl`/`libssl3`/`libcrypto3`, `sqlite-libs`, `musl`, `zlib`).
+- Non-root runtime user `USER 10001:10001`; JVM flags `-XX:MaxRAMPercentage=48 -XX:ActiveProcessorCount=2 -Duser.timezone=UTC`.
 
-## 2. Production Smoke Verification (`jana-final:verify`)
-- **Verified Run (`infra/image-smoke.ps1 -ImageName jana-final:verify -Mode prod`):**
-  - `ImageSize=455154087`, `User=10001:10001`
-  - `UP uid=10001 gid=10001 groups=10001 331MiB / 512MiB`
-  - `Peak bytes 382877696` (~`365.1 MiB`)
-  - Graceful SIGTERM exit `143`, `OOMKilled=false`
-
-## 3. Trivy Image Scan
-- Configured in `.github/workflows/security.yml` (`aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25`, `v0.36.0`) and `infra/security-verify.ps1 -Stage Trivy` (`aquasec/trivy:0.61.0`).
+## 2. Trivy Image Scan (`aquasec/trivy:0.61.0`)
+- **Before `apk upgrade` (`jana-final:verify`, `alpine 3.24.4`, `73` packages):** `0 CRITICAL`, `19 HIGH`, `22 MEDIUM`, `13 LOW`, `0` secrets.
+- **After `apk upgrade --no-cache` (`jana-final:verify`):** **0 OS vulnerabilities** (`CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0`), **0 secrets**.
+- **Java Dependencies:** Covered by OSV (`176` dependencies, `0` vulnerabilities) and CI `trivy-image-scan` job in [security.yml](file:///C:/Projects/GURU/.github/workflows/security.yml).
