@@ -13,6 +13,7 @@ jobs:
   backend-verify:
     name: Maven Build, Tests & CycloneDX SBOM
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: backend
@@ -26,6 +27,9 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+
+      - name: Ensure Maven wrapper is executable
+        run: chmod +x mvnw
 
       - name: Run Maven clean verify
         run: ./mvnw -B -ntp clean verify
@@ -43,6 +47,7 @@ jobs:
   secret-scan:
     name: Gitleaks Secret Scan
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -50,22 +55,36 @@ jobs:
           fetch-depth: 0
 
       - name: Run Gitleaks
-        uses: gitleaks/gitleaks-action@cb7149a96608251dd781aa0f34e302c2bc12a5fc # v2.3.9
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   vulnerability-scan:
-    name: Trivy & OSV Vulnerability Scan
+    name: Trivy Vulnerability Scan
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Run Trivy filesystem scan
-        uses: aquasecurity/trivy-action@6c175e9c4089a900bb2b709c5a972b3e302f32bf # 0.30.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: backend
           severity: CRITICAL,HIGH
           exit-code: "1"
           ignore-unfixed: true
+
+  osv-scan:
+    name: OSV Vulnerability Scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Run OSV-Scanner on backend pom.xml
+        uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
+        with:
+          scan-args: --lockfile=./backend/pom.xml

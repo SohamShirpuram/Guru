@@ -1,5 +1,5 @@
 """Run from repo root. Disposable TLS services and a 512 MiB production JVM."""
-import os, secrets, subprocess, tempfile, time, urllib.request
+import json, os, secrets, subprocess, tempfile, time, urllib.request
 from pathlib import Path
 
 def run(*args):
@@ -51,17 +51,21 @@ with tempfile.TemporaryDirectory(dir='.local') as tmp:
                 break
             time.sleep(1)
         app = start('api','-v',f'{signing}:/signing:ro','-e','JANA_PROD_KEYS=/signing',
-            '-e','JANA_JWT_ISSUER=https://smoke.invalid','--memory','512m','-v',f'{pub}:/trust:ro',
+            '-e','JANA_JWT_ISSUER=https://smoke.invalid',
+            '-e','JANA_OTP_HMAC_SECRET=' + secrets.token_hex(24),
+            '-e','JANA_MFA_ENCRYPTION_KEY=' + secrets.token_hex(24),
+            '-e','JANA_AUDIT_HMAC_SECRET=' + secrets.token_hex(24),
+            '--memory','512m','-v',f'{pub}:/trust:ro',
             '-e','JAVA_TOOL_OPTIONS=-Duser.home=/tmp -Djavax.net.ssl.trustStore=/trust/store -Djavax.net.ssl.trustStorePassword=changeit',
             '-e','SPRING_DATASOURCE_HIKARI_DATA_SOURCE_PROPERTIES_SSLROOTCERT=/trust/root.crt',
             '-e','JANA_PG_HOST=postgres','-e','JANA_DATABASE=janaseva','-e','JANA_REDIS_HOST=redis',
             '-e','JANA_DB_PASSWORD','-e','JANA_MIGRATION_PASSWORD','-e','JANA_REDIS_PASSWORD',
-            '-v',f'{pub}:/tmp/.postgresql:ro','jana-step1:local')
+            '-v',f'{pub}:/tmp/.postgresql:ro','jana-final:verify')
         for _ in range(60):
             if docker('inspect','-f','{{.State.Running}}',app) != 'true':
                 raise RuntimeError('production startup failed')
             probe = subprocess.run(['docker','exec',app,'wget','-qO-','http://127.0.0.1:8080/actuator/health'],capture_output=True)
-            if probe.stdout.strip() == b'{"status":"UP"}':
+            if probe.returncode == 0 and json.loads(probe.stdout.decode()).get('status') == 'UP':
                 break
             time.sleep(1)
         else:
